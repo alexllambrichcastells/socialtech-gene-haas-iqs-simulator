@@ -7,7 +7,7 @@
 - Servidor (física + sensores): con LIBGL_ALWAYS_SOFTWARE=1 (llvmpipe). En esta máquina virtual la GPU
   (VMware SVGA3D) hace que el sensor gpu_lidar devuelva el alcance mínimo en todos los rayos; con render por
   software mide distancias reales.
-- GUI: con la GPU normal (más fluida con las mallas pesadas del escenario).
+- GUI: con la GPU. Vista inicial y paneles: config/gui.config.
 - El mundo se carga sin modificar desde <escenario>/mundo/gene_haas.sdf y los modelos desde <escenario>/modelos.
   <escenario> se localiza solo (subiendo desde este archivo hasta encontrar mundo/gene_haas.sdf; funciona con
   `colcon build --symlink-install`) o con la variable GENE_HAAS_DIR o el argumento escenario:=<ruta>.
@@ -18,6 +18,7 @@ import os
 import signal
 from pathlib import Path
 
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument, EmitEvent, ExecuteProcess,
                             LogInfo, OpaqueFunction, RegisterEventHandler)
@@ -48,13 +49,19 @@ def lanzar(context):
     software = LaunchConfiguration('servidor_software').perform(context) == 'true'
     verbosidad = LaunchConfiguration('verbosidad').perform(context)
 
+    # La ventana usa X11 (XWayland en escritorios Wayland y en WSLg): el motor de render de Gazebo lo necesita.
+    entorno_gui = {'QT_QPA_PLATFORM': os.environ.get('QT_QPA_PLATFORM', 'xcb')}
+    if LaunchConfiguration('gui_software').perform(context) == 'true':
+        entorno_gui['LIBGL_ALWAYS_SOFTWARE'] = '1'
+
     servidor = ExecuteProcess(
         cmd=['gz', 'sim', '-s', '-r', '-v', verbosidad, str(mundo)],
         additional_env={'LIBGL_ALWAYS_SOFTWARE': '1'} if software else {},
         name='gz_servidor', output='screen')
     gui = ExecuteProcess(
-        cmd=['gz', 'sim', '-g', '--render-engine', LaunchConfiguration('motor_gui'), '-v', verbosidad],
-        name='gz_gui', output='screen', condition=IfCondition(LaunchConfiguration('gui')))
+        cmd=['gz', 'sim', '-g', '--render-engine', LaunchConfiguration('motor_gui'), '-v', verbosidad,
+             '--gui-config', str(Path(get_package_share_directory('gene_haas_bringup')) / 'config' / 'gui.config')],
+        additional_env=entorno_gui, name='gz_gui', output='screen', condition=IfCondition(LaunchConfiguration('gui')))
     return [
         LogInfo(msg=f'Gene Haas: {mundo} | servidor con render por software: {software}'),
         AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', str(escenario / 'modelos')),
@@ -91,6 +98,8 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false'], description='Abrir la ventana de Gazebo'),
         DeclareLaunchArgument('servidor_software', default_value='true', choices=['true', 'false'],
                               description='Servidor con LIBGL_ALWAYS_SOFTWARE=1 (necesario para el LiDAR en esta VM)'),
+        DeclareLaunchArgument('gui_software', default_value='false', choices=['true', 'false'],
+                              description='Ventana sin GPU: si sale negra o se cierra (WSL, máquinas virtuales)'),
         DeclareLaunchArgument('motor_gui', default_value='ogre', choices=['ogre', 'ogre2'], description='Motor de render de la GUI'),
         DeclareLaunchArgument('verbosidad', default_value='2', description='Verbosidad de gz sim (0-4)'),
         OpaqueFunction(function=lanzar),

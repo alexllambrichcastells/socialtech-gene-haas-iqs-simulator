@@ -26,6 +26,7 @@ def generate_launch_description():
     mundo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(PathJoinSubstitution([lanzadores, 'gene_haas_mundo.launch.py'])),
         launch_arguments={'gui': LaunchConfiguration('gui'),
+                          'gui_software': LaunchConfiguration('gui_software'),
                           'servidor_software': LaunchConfiguration('servidor_software')}.items())
     robot = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(PathJoinSubstitution([lanzadores, 'tracer2_spawn.launch.py'])),
@@ -39,6 +40,8 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false'], description='Ventana de Gazebo (con GPU)'),
         DeclareLaunchArgument('servidor_software', default_value='true', choices=['true', 'false'],
                               description='Servidor con LIBGL_ALWAYS_SOFTWARE=1 (necesario para el LiDAR en esta VM)'),
+        DeclareLaunchArgument('gui_software', default_value='false', choices=['true', 'false'],
+                              description='Ventana sin GPU: si sale negra o se cierra (WSL, máquinas virtuales)'),
         DeclareLaunchArgument('rviz', default_value='false', choices=['true', 'false'], description='RViz2 con modelo, TF, /scan y /odom'),
         # Pose inicial por defecto (APROXIMADA): sala de células, en el paso de 1.74 m entre el bloque de mesas de entrada y la
         # pared sur, ~1.4 m antes de la abertura del tabique y alineado con ella, mirando al oeste (al avanzar va hacia la sala de

@@ -30,6 +30,7 @@ ros2 launch gene_haas_bringup gene_haas_tracer2.launch.py            # rviz:=tru
 |---|---|---|
 | `gui` | `true` | Ventana de Gazebo (usa la GPU) |
 | `servidor_software` | `true` | Servidor de Gazebo con `LIBGL_ALWAYS_SOFTWARE=1` (ver abajo) |
+| `gui_software` | `false` | Ventana sin GPU, si sale negra o se cierra (WSL, máquinas virtuales) |
 | `rviz` | `false` | RViz2 con modelo, TF, `/scan` y `/odom` |
 | `x`, `y`, `yaw` | `5.6`, `0.85`, `3.14159` | Pose inicial (aproximada): sala de células, en el paso entre el bloque de mesas de entrada y la pared sur, mirando a la puerta del tabique |
 | `lidar_hz` | `10` | Frecuencia del LiDAR (el Tracer2 original usaba 40) |
@@ -83,24 +84,18 @@ Si el servidor de Gazebo termina por su cuenta (un fallo o una señal enviada so
 el launch cierra el resto y `ros2 launch` termina con código 1 y el mensaje
 `el servidor de Gazebo terminó de forma inesperada con código ...`.
 
-## Por qué el servidor renderiza por software
-En la máquina virtual de pruebas (VirtualBox, adaptador VMSVGA) el sensor `gpu_lidar` de Gazebo devuelve el alcance mínimo (0.10 m) en todos
-los rayos, con `ogre` y con `ogre2`, también en un mundo vacío. Con `LIBGL_ALWAYS_SOFTWARE=1` (llvmpipe) mide bien.
-Solo el **servidor** (física + sensores) va por software; la **GUI** usa la GPU y sigue fluida.
-Coste: cada lectura del LiDAR renderiza el escenario completo en CPU. Factor de tiempo real medido sin ventana:
-**~0.45 con el LiDAR a 10 Hz** con el escenario completo y bastante menos a 40 Hz. Con una GPU compatible, `servidor_software:=false` debería ofrecer un mejor rendimiento.
+## Renderizado del servidor y de la ventana
+El **servidor** (física y sensores) renderiza por software (`servidor_software:=true`, valor por defecto) para que el LiDAR
+(`gpu_lidar`) dé distancias correctas con cualquier gráfica. La **ventana** usa la GPU.
+
+- Con el LiDAR a 10 Hz, la simulación va a tiempo real (factor ~1.0) en un portátil de 16 hilos.
+- Con `servidor_software:=false` el servidor usa la GPU. Según el controlador gráfico, el LiDAR puede devolver 0.10 m en todos los
+  rayos; comprobad las medidas con `validar_capa1.py` antes de usar esta opción.
 
 ## Renderizado en máquinas virtuales (VirtualBox)
-- Comprobado en VirtualBox con Ubuntu 24.04 (adaptador VMSVGA, aceleración 3D activada): el arranque por defecto funciona
-  tal cual. El servidor ya renderiza por software (`servidor_software:=true` por defecto) y la ventana usa la GPU virtual.
-- **El LiDAR marca 0.10 m en todos los rayos**: el servidor está usando la GPU. Comprueba que no se lanzó con
-  `servidor_software:=false`.
-- **La ventana de Gazebo sale negra o no abre**: lanza todo por software. La ventana irá más lenta, pero funciona:
-  ```bash
-  LIBGL_ALWAYS_SOFTWARE=1 ros2 launch gene_haas_bringup gene_haas_tracer2.launch.py
-  ```
-- **Con una GPU compatible (sin máquina virtual)**: `servidor_software:=false` debería ofrecer un mejor rendimiento. Comprueba antes que `/scan` mide
-  distancias reales (por ejemplo con `validar_capa1.py`).
+- Configuración recomendada: Ubuntu 24.04, adaptador VMSVGA y aceleración 3D activada, con los argumentos por defecto.
+- **El LiDAR marca 0.10 m en todos los rayos**: comprobad que el simulador no se ha lanzado con `servidor_software:=false`.
+- **La ventana de Gazebo sale negra o no abre**: arrancad con `gui_software:=true`.
 
 ## Paquetes
 | Paquete | Contenido |

@@ -1,6 +1,8 @@
 Panels:
   - Class: rviz_common/Displays
     Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
 Visualization Manager:
   Class: ""
   Displays:
@@ -53,9 +55,21 @@ Visualization Manager:
   Global Options:
     Fixed Frame: odom
     Background Color: 48; 48; 48
+  # Sin herramientas RViz2 ignora el ratón: MoveCamera permite girar, desplazar y hacer zoom.
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Interact
+      Hide Inactive Objects: true
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+      Line color: 128; 128; 0
+  # La vista sigue al robot (Target Frame: base_link).
   Views:
     Current:
       Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Target Frame: base_link
       Scale: 60
       X: 0
       Y: 0
