@@ -1,6 +1,6 @@
-# Guía de inicio: del Ubuntu recién instalado al simulador en marcha
+# Guía de inicio: instalación a mano, comando a comando
 
-Esta guía es para quien tiene Ubuntu 24.04 y todavía no ha instalado ROS 2. Si ya tenéis ROS 2 Jazzy, id directamente al [README principal](../README.md).
+Lo más sencillo es [iniciarlo en 4 pasos](../README.md#cómo-iniciarlo-en-ubuntu-4-pasos). Esta guía hace lo mismo sin los archivos `.sh`, para quien quiera ver cada comando. Parte de un Ubuntu 24.04 sin ROS 2; en Windows, empezad por la [guía de WSL](GUIA_WSL.md). Si ya tenéis ROS 2 Jazzy, id al paso 2.
 
 Todos los comandos se escriben en una terminal de Ubuntu (`Ctrl+Alt+T`). Una terminal nueva se abre siempre en vuestra carpeta personal (`~`).
 
@@ -44,17 +44,17 @@ Elegid una de las dos opciones.
 **Con git.** Desde la carpeta personal, que es donde se abre la terminal:
 
 ```bash
-git clone https://github.com/alexllambrichcastells/socialtech-gene-haas-sim.git
-cd socialtech-gene-haas-sim/ros2_ws
+git clone https://github.com/alexllambrichcastells/socialtech-gene-haas-iqs-simulator.git
+cd socialtech-gene-haas-iqs-simulator/ros2_ws
 ```
 
-**Con el ZIP de GitHub.** En la página del repositorio, pulsad **Code → Download ZIP** y extraed el archivo. Se crea una carpeta llamada `socialtech-gene-haas-sim-main`: el final del nombre es el de la rama. Si lo extraéis en `Descargas` (`Downloads` si Ubuntu está en inglés), entrad así:
+**Con el ZIP de GitHub.** En la página del repositorio, pulsad **Code → Download ZIP** y extraed el archivo. Se crea una carpeta llamada `socialtech-gene-haas-iqs-simulator-main`: el final del nombre es el de la rama. Si lo extraéis en `Descargas` (`Downloads` si Ubuntu está en inglés), entrad así:
 
 ```bash
-cd ~/Descargas/socialtech-gene-haas-sim-main/ros2_ws
+cd ~/Descargas/socialtech-gene-haas-iqs-simulator-main/ros2_ws
 ```
 
-Si la ruta tiene espacios, poned entre comillas la parte que va después de `~/`, por ejemplo `cd ~/"Mis pruebas/socialtech-gene-haas-sim-main/ros2_ws"`. El simulador funciona en carpetas con espacios.
+Si la ruta tiene espacios, poned entre comillas la parte que va después de `~/`, por ejemplo `cd ~/"Mis pruebas/socialtech-gene-haas-iqs-simulator-main/ros2_ws"`. El simulador funciona en carpetas con espacios.
 
 A partir de aquí, todos los comandos del proyecto se ejecutan **dentro de la carpeta `ros2_ws`**.
 
@@ -96,7 +96,7 @@ source /opt/ros/jazzy/setup.bash
 ros2 run teleop_twist_keyboard teleop_twist_keyboard
 ```
 
-Dejad el foco en esta terminal y pulsad `i`: el robot avanza hacia la puerta de cristal. Con `k` se para. El resto de teclas y los tópicos del robot están en la [documentación técnica](../ros2_ws/README.md).
+Dejad el foco en esta terminal y pulsad `i`: el robot avanza hacia la puerta de cristal. Con `k` se para. El resto de teclas y cómo mover la vista están en el [README principal](../README.md#teclas-para-mover-el-robot); los tópicos del robot, en la [documentación técnica](../ros2_ws/README.md).
 
 ## 7. Cerrar
 
@@ -110,7 +110,7 @@ Al cerrar puede aparecer un mensaje `process has died [... exit code -11 ...]` d
 No hace falta volver a compilar. Abrid una terminal, entrad en `ros2_ws` y repetid el paso 5:
 
 ```bash
-cd ~/socialtech-gene-haas-sim/ros2_ws        # o la carpeta donde extrajisteis el ZIP
+cd ~/socialtech-gene-haas-iqs-simulator/ros2_ws        # o la carpeta donde extrajisteis el ZIP
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 ros2 launch gene_haas_bringup gene_haas_tracer2.launch.py
@@ -118,6 +118,8 @@ ros2 launch gene_haas_bringup gene_haas_tracer2.launch.py
 
 ## Si algo falla
 
-- **La ventana sale negra o el LiDAR marca 0,10 m en todas las direcciones.** Suele pasar en máquinas virtuales. Mirad el apartado de VirtualBox en la [documentación técnica](../ros2_ws/README.md).
+- **El LiDAR marca 0,10 m en todas las direcciones.** Suele pasar en máquinas virtuales. Mirad el apartado de VirtualBox en la [documentación técnica](../ros2_ws/README.md).
 - **`ros2: orden no encontrada` o `Package 'gene_haas_bringup' not found`.** Falta algún `source` en esa terminal, o no estáis en la carpeta `ros2_ws`.
 - **No aparece el robot.** Esperad unos segundos. En la terminal 1 debe aparecer `Entity creation successful`.
+- **La ventana sale negra o se cierra sola.** Añadid `gui_software:=true` al final del `ros2 launch`.
+- **La ventana se abre gris, sin el taller.** Suele ser un simulador anterior que sigue abierto, por ejemplo si se cerró la terminal sin `Ctrl+C`. Cerradlo con `pkill -9 -f "gz sim"` (cierra todos los Gazebo abiertos) y volved a arrancar.
